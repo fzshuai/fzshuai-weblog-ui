@@ -88,7 +88,6 @@ export default {
       return true;
     },
     socialLoginList() {
-      console.log(this.$store.state.blogInfo.websiteConfig.socialLoginList);
       return this.$store.state.blogInfo.websiteConfig.socialLoginList;
     },
     showLogin() {
@@ -137,7 +136,7 @@ export default {
         if (res.data.code == 200) {
           window.location.href = res.data.msg;
         } else {
-          this.$toast({ type: "error", message: res.data.message });
+          this.$toast({ type: "error", message: res.data.msg });
         }
       });
     }

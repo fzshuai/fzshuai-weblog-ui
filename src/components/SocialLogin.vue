@@ -26,20 +26,23 @@ export default {
         .post("/api/system/social/blog/callback/", data)
         .then(res => {
           if (res.data.code != 200) {
-            this.$toast({ type: "error", message: res.data.message });
+            this.$toast({ type: "error", message: res.data.msg });
+            this.backHome();
             return;
           }
           this.loading = false;
-          this.username = "";
-          this.password = "";
           this.$store.commit("login", res.data.data);
           this.$store.commit("closeModel");
           this.$toast({ type: "success", message: "登录成功" });
           this.$router.push("/");
         })
         .catch(() => {
-          this.loading = false;
+          this.backHome();
         });
+    },
+    backHome() {
+      this.loading = false;
+      this.$router.push("/");
     }
   }
 };

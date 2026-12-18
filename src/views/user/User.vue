@@ -9,16 +9,9 @@
       </div>
       <v-row class="info-wrapper">
         <v-col md="3" cols="12">
-          <button id="pick-avatar">
-            <v-avatar size="140">
-              <img :src="this.$store.state.avatar" />
-            </v-avatar>
-          </button>
-          <avatar-cropper
-            @uploaded="uploadAvatar"
-            trigger="#pick-avatar"
-            upload-url="/api/system/user/profile/userAvatar"
-          />
+          <v-avatar size="140">
+            <img :src="$img(this.$store.state.avatar, 'avatar')" />
+          </v-avatar>
         </v-col>
         <v-col md="7" cols="12">
           <v-text-field
@@ -38,21 +31,9 @@
             label="简介"
             placeholder="介绍下自己吧"
           />
-          <div v-if="loginType != 0" class="mt-7 binding">
-            <v-text-field
-              disabled
-              v-model="email"
-              label="邮箱号"
-              placeholder="请绑定邮箱"
-            />
-            <v-btn v-if="email" text small @click="openEmailModel">
-              修改绑定
-            </v-btn>
-            <v-btn v-else text small @click="openEmailModel">
-              绑定邮箱
-            </v-btn>
-          </div>
-          <v-btn @click="updateUserInfo" outlined class="mt-5">修改</v-btn>
+          <v-btn variant="outlined" class="mt-5" @click="updateUserInfo">
+            修改
+          </v-btn>
         </v-col>
       </v-row>
     </v-card>
@@ -60,10 +41,8 @@
 </template>
 
 <script>
-import AvatarCropper from "vue-avatar-cropper";
 export default {
-  components: { AvatarCropper },
-  data: function() {
+  data() {
     return {
       userInfo: {
         userId: this.$store.state.userId,
@@ -76,44 +55,29 @@ export default {
   },
   methods: {
     updateUserInfo() {
-      this.axios
-        .put("/api/system/user/info", this.userInfo)
-        .then(({ data }) => {
-          if (data.code == 200) {
-            this.$store.commit("updateUserInfo", this.userInfo);
-            this.$toast({ type: "success", message: "修改成功" });
-          } else {
-            this.$toast({ type: "error", message: data.message });
-          }
-        });
-    },
-    uploadAvatar(data) {
-      if (data.code == 200) {
-        this.$store.commit("updateAvatar", data.data);
-        this.$toast({ type: "success", message: "上传成功" });
-      } else {
-        this.$toast({ type: "error", message: data.message });
-      }
-    },
-    openEmailModel() {
-      this.$store.state.emailFlag = true;
+      this.axios.put("/api/system/user/info", this.userInfo).then(({ data }) => {
+        if (data.code == 200) {
+          this.$store.commit("updateUserInfo", this.userInfo);
+          this.$toast({ type: "success", message: "修改成功" });
+        } else {
+          this.$toast({ type: "error", message: data.message });
+        }
+      });
     }
   },
   computed: {
-    email() {
-      return this.$store.state.email;
-    },
-    loginType() {
-      return this.$store.state.loginType;
-    },
     cover() {
-      var cover = "";
+      let cover = "";
       this.$store.state.blogInfo.blogPageList.forEach(item => {
         if (item.pageLabel == "user") {
           cover = item.pageCoverUrl;
         }
       });
-      return "background: url(" + cover + ") center center / cover no-repeat";
+      return (
+        "background: url(" +
+        this.$img(cover, "cover") +
+        ") center center / cover no-repeat"
+      );
     }
   }
 };
@@ -129,12 +93,5 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-#pick-avatar {
-  outline: none;
-}
-.binding {
-  display: flex;
-  align-items: center;
 }
 </style>

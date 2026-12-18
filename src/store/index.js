@@ -1,10 +1,7 @@
-import Vue from "vue";
-import Vuex from "vuex";
+import { createStore } from "vuex";
 import createPersistedState from "vuex-persistedstate";
 
-Vue.use(Vuex);
-
-export default new Vuex.Store({
+export default createStore({
   state: {
     searchFlag: false,
     loginFlag: false,
@@ -23,7 +20,12 @@ export default new Vuex.Store({
     articleLikeSet: [],
     commentLikeSet: [],
     talkLikeSet: [],
-    blogInfo: {}
+    blogInfo: { websiteConfig: {}, blogPageList: [] },
+    preview: {
+      visible: false,
+      images: [],
+      index: 0
+    }
   },
   mutations: {
     login(state, user) {
@@ -77,7 +79,7 @@ export default new Vuex.Store({
       state.emailFlag = false;
     },
     articleLike(state, articleId) {
-      var articleLikeSet = state.articleLikeSet;
+      const articleLikeSet = state.articleLikeSet;
       if (articleLikeSet.indexOf(articleId) != -1) {
         articleLikeSet.splice(articleLikeSet.indexOf(articleId), 1);
       } else {
@@ -85,7 +87,7 @@ export default new Vuex.Store({
       }
     },
     commentLike(state, commentId) {
-      var commentLikeSet = state.commentLikeSet;
+      const commentLikeSet = state.commentLikeSet;
       if (commentLikeSet.indexOf(commentId) != -1) {
         commentLikeSet.splice(commentLikeSet.indexOf(commentId), 1);
       } else {
@@ -93,12 +95,20 @@ export default new Vuex.Store({
       }
     },
     talkLike(state, talkId) {
-      var talkLikeSet = state.talkLikeSet;
+      const talkLikeSet = state.talkLikeSet;
       if (talkLikeSet.indexOf(talkId) != -1) {
         talkLikeSet.splice(talkLikeSet.indexOf(talkId), 1);
       } else {
         talkLikeSet.push(talkId);
       }
+    },
+    previewImage(state, { images, index }) {
+      state.preview.images = images;
+      state.preview.index = index;
+      state.preview.visible = true;
+    },
+    closePreview(state) {
+      state.preview.visible = false;
     }
   },
   actions: {},

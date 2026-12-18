@@ -19,7 +19,7 @@
         >
           <a :href="item.linkAddress" target="_blank">
             <v-avatar size="65" class="link-avatar">
-              <img :src="item.linkAvatar" />
+              <img :src="$img(item.linkAvatar, 'avatar')" />
             </v-avatar>
             <div style="width:100%;z-index:10;">
               <div class="link-name">{{ item.linkName }}</div>
@@ -50,7 +50,7 @@
 </template>
 
 <script>
-import Comment from "../../components/Comment";
+import Comment from "../../components/Comment.vue";
 export default {
   components: {
     Comment
@@ -82,7 +82,11 @@ export default {
           cover = item.pageCoverUrl;
         }
       });
-      return "background: url(" + cover + ") center center / cover no-repeat";
+      return (
+        "background: url(" +
+        this.$img(cover, "cover") +
+        ") center center / cover no-repeat"
+      );
     }
   }
 };
@@ -103,6 +107,12 @@ blockquote {
   font-size: 21px;
   font-weight: bold;
   line-height: 2;
+}
+.v-theme--dark .link-title {
+  color: rgba(255, 255, 255, 0.8);
+}
+.v-theme--dark blockquote {
+  background-color: rgba(73, 177, 245, 0.15);
 }
 .link-container {
   margin: 10px 10px 0;
@@ -135,6 +145,12 @@ blockquote {
   font-size: 13px;
   color: #1f2d3d;
   width: 100%;
+}
+.v-theme--dark .link-intro {
+  color: rgba(255, 255, 255, 0.6);
+}
+.v-theme--dark .link-wrapper a {
+  color: rgba(255, 255, 255, 0.8);
 }
 .link-wrapper:hover a {
   color: #fff;

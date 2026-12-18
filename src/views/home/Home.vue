@@ -64,7 +64,8 @@
                 class="on-hover"
                 width="100%"
                 height="100%"
-                :src="item.articleCoverUrl"
+                cover
+                :src="$img(item.articleCoverUrl, 'cover')"
               />
             </router-link>
           </div>
@@ -85,7 +86,7 @@
               </span>
               <!-- 发表时间 -->
               <v-icon size="14">mdi-calendar-month-outline</v-icon>
-              {{ item.createTime | date }}
+              {{ $filters.date(item.createTime) }}
               <span class="separator">|</span>
               <!-- 文章分类 -->
               <router-link :to="'/categories/' + item.categoryId">
@@ -112,7 +113,7 @@
         </v-card>
         <!-- 无限加载 -->
         <infinite-loading @infinite="infiniteHandler">
-          <div slot="no-more" />
+          <template #no-more><div /></template>
         </infinite-loading>
       </v-col>
       <!-- 博主信息 -->
@@ -124,7 +125,7 @@
               <v-avatar size="110">
                 <img
                   class="author-avatar"
-                  :src="blogInfo.websiteConfig.websiteAvatarUrl"
+                  :src="$img(blogInfo.websiteConfig.websiteAvatarUrl, 'avatar')"
                 />
               </v-avatar>
               <div style="font-size: 1.375rem;margin-top:0.625rem">
@@ -230,6 +231,7 @@
 <script>
 import Swiper from "../../components/Swiper.vue";
 import EasyTyper from "easy-typer-js";
+import MarkdownIt from "markdown-it";
 export default {
   components: {
     Swiper
@@ -302,7 +304,7 @@ export default {
       this.time = str;
     },
     infiniteHandler($state) {
-      let md = require("markdown-it")();
+      let md = new MarkdownIt();
       this.axios
         .get("/api/blog/article/articles", {
           params: {
@@ -342,17 +344,19 @@ export default {
     },
     isShowSocial() {
       return function(social) {
-        return this.blogInfo.websiteConfig.socialUrlList.indexOf(social) != -1;
+        return (this.blogInfo.websiteConfig.socialUrlList || []).indexOf(social) != -1;
       };
     },
     cover() {
-      var cover = "";
-      this.$store.state.blogInfo.blogPageList.forEach(item => {
-        if (item.pageLabel == "home") {
-          cover = item.pageCoverUrl;
-        }
-      });
-      return "background: url(" + cover + ") center center / cover no-repeat";
+      const homePage = (this.blogInfo.blogPageList || []).find(
+        item => item.pageLabel == "home"
+      );
+      const coverUrl = homePage && homePage.pageCoverUrl;
+      return (
+        "background: url(" +
+        this.$img(coverUrl, "cover") +
+        ") center center / cover no-repeat"
+      );
     }
   }
 };
@@ -377,7 +381,7 @@ export default {
   top: -60px;
   left: 0;
   right: 0;
-  height: 100vh;
+  height: calc(100vh + 60px);
   background-attachment: fixed;
   text-align: center;
   color: #fff !important;
@@ -387,6 +391,7 @@ export default {
   margin-top: 43vh;
   line-height: 1.5;
   color: #eee;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 .blog-contact a {
   color: #fff !important;
@@ -422,7 +427,7 @@ export default {
   }
   .home-container {
     max-width: 1200px;
-    margin: calc(100vh - 48px) auto 28px auto;
+    margin: calc(100vh + 12px) auto 28px auto;
     padding: 0 5px;
   }
   .article-card {
@@ -462,7 +467,7 @@ export default {
   }
   .home-container {
     width: 100%;
-    margin: calc(100vh - 66px) auto 0 auto;
+    margin: calc(100vh - 6px) auto 0 auto;
   }
   .article-card {
     margin-top: 1rem;
@@ -526,11 +531,12 @@ export default {
 }
 .blog-info-wrapper {
   display: flex;
-  justify-self: center;
   padding: 0.875rem 0;
+  gap: 0.5rem;
 }
 .blog-info-data {
   flex: 1;
+  min-width: 0;
   text-align: center;
 }
 .blog-info-data a {

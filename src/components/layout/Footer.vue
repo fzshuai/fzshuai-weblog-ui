@@ -1,8 +1,8 @@
 <template>
-  <v-footer app padless absolute v-if="!this.isMessage">
+  <v-footer app absolute class="pa-0" v-if="!this.isMessage">
     <div class="footer-wrap">
       <div>
-        © {{ blogInfo.websiteConfig.websiteCreateTime | year }} -
+        © {{ $filters.year(blogInfo.websiteConfig.websiteCreateTime) }} -
         {{ new Date().getFullYear() }} By
         {{ blogInfo.websiteConfig.websiteAuthor }}
       </div>

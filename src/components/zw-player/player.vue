@@ -207,7 +207,7 @@ import {
   getHotMusic,
   getSearchSuggest,
   getHotTalk
-} from "./api/music";
+} from "./api/music.js";
 import pan from "./img/pan.png";
 import play from "./img/play.png";
 import pause from "./img/pause.png";
@@ -645,5 +645,4 @@ export default {
 </script>
 <style scoped>
 @import url("./player.css");
-@import url("./playermobile.css");
 </style>

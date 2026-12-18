@@ -5,9 +5,9 @@
     <!-- 侧边导航栏 -->
     <SideNavBar></SideNavBar>
     <!-- 内容 -->
-    <v-content>
+    <v-main>
       <router-view :key="$route.fullPath" />
-    </v-content>
+    </v-main>
     <!-- 页脚 -->
     <Footer></Footer>
     <!-- 返回顶部 -->
@@ -26,31 +26,37 @@
     <Player v-if="blogInfo.websiteConfig.isMusicPlayer == 1 && !isMobile" />
     <!-- 聊天室 -->
     <ChatRoom v-if="blogInfo.websiteConfig.isChatRoom == 1"></ChatRoom>
+    <!-- 图片预览 -->
+    <vue-easy-lightbox
+      :visible="preview.visible"
+      :imgs="preview.images"
+      :index="preview.index"
+      @hide="closePreview"
+    ></vue-easy-lightbox>
+    <!-- 全局提示 -->
+    <Toast></Toast>
   </v-app>
 </template>
 
 <script>
-import TopNavBar from "./components/layout/TopNavBar";
-import SideNavBar from "./components/layout/SideNavBar";
-import Footer from "./components/layout/Footer";
-import BackTop from "./components/BackTop";
-import searchModel from "./components/model/SearchModel";
-import LoginModel from "./components/model/LoginModel";
-import RegisterModel from "./components/model/RegisterModel";
-import ForgetModel from "./components/model/ForgetModel";
-import EmailModel from "./components/model/EmailModel";
+import TopNavBar from "./components/layout/TopNavBar.vue";
+import SideNavBar from "./components/layout/SideNavBar.vue";
+import Footer from "./components/layout/Footer.vue";
+import BackTop from "./components/BackTop.vue";
+import searchModel from "./components/model/SearchModel.vue";
+import LoginModel from "./components/model/LoginModel.vue";
+import RegisterModel from "./components/model/RegisterModel.vue";
+import ForgetModel from "./components/model/ForgetModel.vue";
+import EmailModel from "./components/model/EmailModel.vue";
 import Player from "./components/zw-player/player.vue";
-import ChatRoom from "./components/ChatRoom";
+import ChatRoom from "./components/ChatRoom.vue";
+import Toast from "./components/toast/Toast.vue";
+import VueEasyLightbox from "vue-easy-lightbox";
+import "vue-easy-lightbox/external-css/vue-easy-lightbox.css";
+
 export default {
-  created() {
-    // 获取博客信息
-    this.getBlogInfo();
-    // 上传访客信息
-    this.axios.post("/api/blog/blogInfo/report");
-  },
   components: {
     TopNavBar,
-    Player,
     SideNavBar,
     Footer,
     BackTop,
@@ -59,24 +65,36 @@ export default {
     RegisterModel,
     ForgetModel,
     EmailModel,
-    ChatRoom
+    Player,
+    ChatRoom,
+    Toast,
+    VueEasyLightbox
+  },
+  created() {
+    this.getBlogInfo();
+    this.axios.post("/api/blog/blogInfo/report");
   },
   methods: {
     getBlogInfo() {
       this.axios.get("/api/blog/blogInfo").then(({ data }) => {
         this.$store.commit("checkBlogInfo", data.data);
       });
+    },
+    closePreview() {
+      this.$store.commit("closePreview");
     }
   },
   computed: {
     blogInfo() {
       return this.$store.state.blogInfo;
     },
+    preview() {
+      return this.$store.state.preview;
+    },
     isMobile() {
-      const flag = navigator.userAgent.match(
+      return navigator.userAgent.match(
         /(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i
       );
-      return flag;
     }
   }
 };

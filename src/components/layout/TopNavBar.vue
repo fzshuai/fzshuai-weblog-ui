@@ -1,5 +1,5 @@
 <template>
-  <v-app-bar app :class="navClass" hide-on-scroll flat height="60">
+  <v-app-bar :class="navClass" scroll-behavior="hide" flat height="60">
     <!-- 手机端导航栏 -->
     <div class="d-md-none nav-mobile-container">
       <div style="font-size:18px;font-weight:bold">
@@ -99,9 +99,9 @@
           <template v-else>
             <div class="user-info-wrapper">
               <v-avatar size="36" class="user-avatar">
-                <img :src="this.$store.state.avatar" />
+                <img :src="$img(this.$store.state.avatar, 'avatar')" />
               </v-avatar>
-              <i class="el-icon-caret-bottom" />
+              <v-icon size="small">mdi-menu-down</v-icon>
             </div>
             <ul class="menus-submenu">
               <li>
@@ -123,6 +123,7 @@
 <script>
 export default {
   mounted() {
+    this.scroll();
     window.addEventListener("scroll", this.scroll);
   },
   data: function() {
@@ -187,28 +188,28 @@ ul {
   list-style: none;
 }
 .nav {
-  background: rgba(0, 0, 0, 0) !important;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.12) 65%, rgba(0, 0, 0, 0) 100%) !important;
 }
 .nav a {
   color: #eee !important;
 }
 .nav .menu-btn {
-  text-shadow: 0.05rem 0.05rem 0.1rem rgba(0, 0, 0, 0.3);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
 }
 .nav .blog-title a {
   text-shadow: 0.1rem 0.1rem 0.2rem rgba(0, 0, 0, 0.15);
 }
-.theme--light.nav-fixed {
+.v-theme--light.nav-fixed {
   background: rgba(255, 255, 255, 0.8) !important;
   box-shadow: 0 5px 6px -5px rgba(133, 133, 133, 0.6);
 }
-.theme--dark.nav-fixed {
+.v-theme--dark.nav-fixed {
   background: rgba(18, 18, 18, 0.8) !important;
 }
-.theme--dark.nav-fixed a {
+.v-theme--dark.nav-fixed a {
   color: rgba(255, 255, 255, 0.8) !important;
 }
-.theme--light.nav-fixed a {
+.v-theme--light.nav-fixed a {
   color: #4c4948 !important;
 }
 .nav-fixed .menus-item a,
@@ -271,6 +272,9 @@ ul {
 }
 .menus-item:hover .menus-submenu {
   display: block;
+}
+:deep(.v-toolbar__content) {
+  overflow: visible;
 }
 .menus-submenu {
   position: absolute;

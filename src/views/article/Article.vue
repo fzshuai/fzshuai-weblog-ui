@@ -10,7 +10,7 @@
             <!-- 发表时间 -->
             <span>
               <i class="iconfont iconrili" />
-              发表于 {{ article.createTime | date }}
+              发表于 {{ $filters.date(article.createTime) }}
             </span>
             <span class="separator">|</span>
             <!-- 发表时间 -->
@@ -18,10 +18,10 @@
               <i class="iconfont icongengxinshijian" />
               更新于
               <template v-if="article.updateTime">
-                {{ article.updateTime | date }}
+                {{ $filters.date(article.updateTime) }}
               </template>
               <template v-else>
-                {{ article.createTime | date }}
+                {{ $filters.date(article.createTime) }}
               </template>
             </span>
             <span class="separator">|</span>
@@ -37,7 +37,7 @@
             <!-- 字数统计 -->
             <span>
               <i class="iconfont iconzishu" />
-              字数统计: {{ wordNum | num }}
+              字数统计: {{ $filters.num(wordNum) }}
             </span>
             <span class="separator">|</span>
             <!-- 阅读时长 -->
@@ -122,14 +122,20 @@
               <!-- 二维码 -->
               <div class="animated fadeInDown reward-main">
                 <ul class="reward-all">
-                  <li class="reward-item">
+                  <li
+                    class="reward-item"
+                    v-if="blogInfo.websiteConfig.weiXinQRCodeUrl"
+                  >
                     <img
                       class="reward-img"
                       :src="blogInfo.websiteConfig.weiXinQRCodeUrl"
                     />
                     <div class="reward-desc">微信</div>
                   </li>
-                  <li class="reward-item">
+                  <li
+                    class="reward-item"
+                    v-if="blogInfo.websiteConfig.alipayQRCodeUrl"
+                  >
                     <img
                       class="reward-img"
                       :src="blogInfo.websiteConfig.alipayQRCodeUrl"
@@ -149,7 +155,7 @@
               <router-link :to="'/articles/' + article.lastArticle.articleId">
                 <img
                   class="post-cover"
-                  :src="article.lastArticle.articleCoverUrl"
+                  :src="$img(article.lastArticle.articleCoverUrl, 'cover')"
                 />
                 <div class="post-info">
                   <div class="label">上一篇</div>
@@ -167,7 +173,7 @@
               <router-link :to="'/articles/' + article.nextArticle.articleId">
                 <img
                   class="post-cover"
-                  :src="article.nextArticle.articleCoverUrl"
+                  :src="$img(article.nextArticle.articleCoverUrl, 'cover')"
                 />
                 <div class="post-info" style="text-align: right">
                   <div class="label">下一篇</div>
@@ -193,11 +199,14 @@
                 :key="item.articleId"
               >
                 <router-link :to="'/articles/' + item.articleId">
-                  <img class="recommend-cover" :src="item.articleCoverUrl" />
+                  <img
+                    class="recommend-cover"
+                    :src="$img(item.articleCoverUrl, 'cover')"
+                  />
                   <div class="recommend-info">
                     <div class="recommend-date">
                       <i class="iconfont iconrili" />
-                      {{ item.createTime | date }}
+                      {{ $filters.date(item.createTime) }}
                     </div>
                     <div>{{ item.articleTitle }}</div>
                   </div>
@@ -238,7 +247,7 @@
                   :to="'/articles/' + item.articleId"
                   class="content-cover"
                 >
-                  <img :src="item.articleCoverUrl" />
+                  <img :src="$img(item.articleCoverUrl, 'cover')" />
                 </router-link>
                 <div class="content">
                   <div class="content-title">
@@ -246,7 +255,7 @@
                       {{ item.articleTitle }}
                     </router-link>
                   </div>
-                  <div class="content-time">{{ item.createTime | date }}</div>
+                  <div class="content-time">{{ $filters.date(item.createTime) }}</div>
                 </div>
               </div>
             </div>
@@ -259,8 +268,10 @@
 
 <script>
 import Clipboard from "clipboard";
-import Comment from "../../components/Comment";
+import Comment from "../../components/Comment.vue";
 import tocbot from "tocbot";
+import MarkdownIt from "markdown-it";
+import hljs from "highlight.js";
 export default {
   components: {
     Comment
@@ -268,7 +279,7 @@ export default {
   created() {
     this.getArticle();
   },
-  destroyed() {
+  unmounted() {
     this.clipboard.destroy();
     tocbot.destroy();
   },
@@ -384,17 +395,15 @@ export default {
                 this.article.articleId
               ) != -1
             ) {
-              this.$set(this.article, "likeCount", this.article.likeCount - 1);
+              this.article.likeCount = this.article.likeCount - 1;
             } else {
-              this.$set(this.article, "likeCount", this.article.likeCount + 1);
+              this.article.likeCount = this.article.likeCount + 1;
             }
             this.$store.commit("articleLike", this.article.articleId);
           }
         });
     },
     markdownToHtml(article) {
-      const MarkdownIt = require("markdown-it");
-      const hljs = require("highlight.js");
       const md = new MarkdownIt({
         html: true,
         linkify: true,

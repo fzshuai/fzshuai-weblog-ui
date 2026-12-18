@@ -9,7 +9,7 @@
       <v-row>
         <v-col :md="6" v-for="item of photoAlbumList" :key="item.albumId">
           <div class="album-item">
-            <v-img class="album-cover" :src="item.albumCover" />
+            <v-img class="album-cover" :src="$img(item.albumCover, 'cover')" />
             <router-link :to="'/albums/' + item.albumId" class="album-wrapper">
               <div class="album-name">{{ item.albumName }}</div>
               <div class="album-desc">{{ item.albumDesc }}</div>
@@ -46,7 +46,11 @@ export default {
           cover = item.pageCoverUrl;
         }
       });
-      return "background: url(" + cover + ") center center / cover no-repeat";
+      return (
+        "background: url(" +
+        this.$img(cover, "cover") +
+        ") center center / cover no-repeat"
+      );
     }
   }
 };

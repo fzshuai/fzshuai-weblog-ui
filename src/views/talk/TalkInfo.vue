@@ -10,17 +10,17 @@
         <!-- 用户信息 -->
         <div class="user-info-wrapper">
           <v-avatar size="36" class="user-avatar">
-            <img :src="talkInfo.avatar" />
+            <img :src="$img(talkInfo.avatar, 'avatar')" />
           </v-avatar>
           <div class="user-detail-wrapper">
             <div class="user-nickname">
-              {{ talkInfo.nickname }}
+              {{ talkInfo.nickName }}
               <v-icon class="user-sign" size="20" color="#ffa51e">
                 mdi-check-decagram
               </v-icon>
             </div>
             <!-- 发表时间 -->
-            <div class="time">{{ talkInfo.createTime | time }}</div>
+            <div class="time">{{ $filters.time(talkInfo.createTime) }}</div>
             <!-- 说说信息 -->
             <div class="talk-content" v-html="talkInfo.content" />
             <!-- 图片列表 -->
@@ -33,9 +33,10 @@
               >
                 <v-img
                   class="images-items"
-                  :src="img"
+                  :src="$img(img, 'photo')"
                   aspect-ratio="1"
                   max-height="200"
+                  cover
                   @click="previewImg(img)"
                 />
               </v-col>
@@ -72,7 +73,7 @@
 </template>
 
 <script>
-import Comment from "../../components/TalkComment";
+import Comment from "../../components/TalkComment.vue";
 export default {
   components: {
     Comment
@@ -119,9 +120,9 @@ export default {
           if (data.code == 200) {
             // 判断是否点赞
             if (this.$store.state.talkLikeSet.indexOf(talk.talkId) != -1) {
-              this.$set(talk, "likeCount", talk.likeCount - 1);
+              talk.likeCount = talk.likeCount - 1;
             } else {
-              this.$set(talk, "likeCount", talk.likeCount + 1);
+              talk.likeCount = talk.likeCount + 1;
             }
             this.$store.commit("talkLike", talk.talkId);
           }
@@ -136,13 +137,15 @@ export default {
           cover = item.pageCoverUrl;
         }
       });
-      return "background: url(" + cover + ") center center / cover no-repeat";
+      return (
+        "background: url(" +
+        this.$img(cover, "cover") +
+        ") center center / cover no-repeat"
+      );
     },
     isLike() {
-      return function(talkId) {
-        var talkLikeSet = this.$store.state.talkLikeSet;
-        return talkLikeSet.indexOf(talkId) != -1 ? "#eb5055" : "#999";
-      };
+      const talkLikeSet = this.$store.state.talkLikeSet;
+      return talkId => (talkLikeSet.indexOf(talkId) != -1 ? "#eb5055" : "#999");
     }
   }
 };

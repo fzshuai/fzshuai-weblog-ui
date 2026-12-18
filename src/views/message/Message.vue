@@ -23,11 +23,11 @@
       </div>
       <!-- 弹幕列表 -->
       <div class="barrage-container">
-        <vue-baberrage :barrageList="barrageList">
-          <template v-slot:default="slotProps">
+        <Barrage :items="barrageList">
+          <template #default="slotProps">
             <span class="barrage-items">
               <img
-                :src="slotProps.item.avatar"
+                :src="$img(slotProps.item.avatar, 'avatar')"
                 width="30"
                 height="30"
                 style="border-radius:50%"
@@ -36,14 +36,16 @@
               <span class="ml-2">{{ slotProps.item.messageContent }}</span>
             </span>
           </template>
-        </vue-baberrage>
+        </Barrage>
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import Barrage from "../../components/Barrage.vue";
 export default {
+  components: { Barrage },
   mounted() {
     this.listMessage();
   },
@@ -92,7 +94,11 @@ export default {
           cover = item.pageCoverUrl;
         }
       });
-      return "background: url(" + cover + ") center center / cover no-repeat";
+      return (
+        "background: url(" +
+        this.$img(cover, "cover") +
+        ") center center / cover no-repeat"
+      );
     }
   }
 };
@@ -154,7 +160,7 @@ export default {
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(100% -50px);
+  height: calc(100% - 50px);
   width: 100%;
 }
 .barrage-items {

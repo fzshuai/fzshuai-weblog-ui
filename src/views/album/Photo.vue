@@ -11,14 +11,14 @@
           v-for="(item, index) of photoList"
           class="photo"
           :key="index"
-          :src="item"
+          :src="$img(item, 'photo')"
           @click="preview(index)"
         />
       </div>
       <!-- 无限加载 -->
       <infinite-loading @infinite="infiniteHandler">
-        <div slot="no-more" />
-        <div slot="no-results" />
+        <template #no-more><div /></template>
+        <template #no-results><div /></template>
       </infinite-loading>
     </v-card>
   </div>
@@ -67,7 +67,7 @@ export default {
     cover() {
       return (
         "background: url(" +
-        this.photoAlbumCover +
+        this.$img(this.photoAlbumCover, "cover") +
         ") center center / cover no-repeat"
       );
     }
@@ -77,24 +77,24 @@ export default {
 
 <style scoped>
 .photo-wrap {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
 }
 .photo {
-  margin: 3px;
-  cursor: pointer;
-  flex-grow: 1;
+  width: 100%;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
-  height: 200px;
+  cursor: pointer;
 }
-.photo-wrap::after {
-  content: "";
-  display: block;
-  flex-grow: 9999;
+@media (max-width: 1024px) {
+  .photo-wrap {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 @media (max-width: 759px) {
-  .photo {
-    width: 100%;
+  .photo-wrap {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 </style>

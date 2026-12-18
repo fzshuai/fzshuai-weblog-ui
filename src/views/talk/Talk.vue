@@ -11,7 +11,7 @@
           <!-- 用户信息 -->
           <div class="user-info-wrapper">
             <v-avatar size="36" class="user-avatar">
-              <img :src="item.avatar" />
+              <img :src="$img(item.avatar, 'avatar')" />
             </v-avatar>
             <div class="user-detail-wrapper">
               <div class="user-nickname">
@@ -22,7 +22,7 @@
               </div>
               <!-- 发表时间 -->
               <div class="time">
-                {{ item.createTime | time }}
+                {{ $filters.time(item.createTime) }}
                 <span class="top" v-if="item.isTop == 1">
                   <i class="iconfont iconzhiding" /> 置顶
                 </span>
@@ -39,9 +39,10 @@
                 >
                   <v-img
                     class="images-items"
-                    :src="img"
+                    :src="$img(img, 'photo')"
                     aspect-ratio="1"
                     max-height="200"
+                    cover
                     @click.prevent="previewImg(img)"
                   />
                 </v-col>
@@ -77,7 +78,7 @@
         v-if="talkList && count > talkList.length"
         @click="listTalks"
       >
-        <v-btn outlined>
+      <v-btn variant="outlined">
           加载更多...
         </v-btn>
       </div>
@@ -142,9 +143,9 @@ export default {
           if (data.code == 200) {
             // 判断是否点赞
             if (this.$store.state.talkLikeSet.indexOf(talk.talkId) != -1) {
-              this.$set(talk, "likeCount", talk.likeCount - 1);
+              talk.likeCount = talk.likeCount - 1;
             } else {
-              this.$set(talk, "likeCount", talk.likeCount + 1);
+              talk.likeCount = talk.likeCount + 1;
             }
             this.$store.commit("talkLike", talk.talkId);
           }
@@ -159,13 +160,15 @@ export default {
           cover = item.pageCoverUrl;
         }
       });
-      return "background: url(" + cover + ") center center / cover no-repeat";
+      return (
+        "background: url(" +
+        this.$img(cover, "cover") +
+        ") center center / cover no-repeat"
+      );
     },
     isLike() {
-      return function(talkId) {
-        var talkLikeSet = this.$store.state.talkLikeSet;
-        return talkLikeSet.indexOf(talkId) != -1 ? "#eb5055" : "#999";
-      };
+      const talkLikeSet = this.$store.state.talkLikeSet;
+      return talkId => (talkLikeSet.indexOf(talkId) != -1 ? "#eb5055" : "#999");
     }
   }
 };

@@ -39,11 +39,11 @@
           :key="index"
         >
           <!-- 头像 -->
-          <img :src="item.avatar" :class="isleft(item)" />
+          <img :src="$img(item.avatar, 'avatar')" :class="isleft(item)" />
           <div>
             <div class="nickname" v-if="!isSelf(item)">
               {{ item.nickname }}
-              <span style="margin-left:12px">{{ item.createTime | hour }}</span>
+              <span style="margin-left:12px">{{ $filters.hour(item.createTime) }}</span>
             </div>
             <!-- 内容 -->
             <div
@@ -154,8 +154,8 @@
 
 <script>
 import Recorderx, { ENCODE_TYPE } from "recorderx";
-import Emoji from "./Emoji";
-import EmojiList from "../assets/js/emoji";
+import Emoji from "./Emoji.vue";
+import EmojiList from "../assets/js/emoji.js";
 export default {
   components: {
     Emoji
@@ -164,7 +164,7 @@ export default {
     var ele = document.getElementById("message");
     ele.scrollTop = ele.scrollHeight;
   },
-  beforeDestroy() {
+  beforeUnmount() {
     clearInterval(this.heartBeat);
   },
   data: function() {

@@ -15,7 +15,7 @@ export default {
   mounted() {
     window.addEventListener("scroll", this.scrollToTop);
   },
-  destroyed() {
+  unmounted() {
     window.removeEventListener("scroll", this.scrollToTop);
   },
   data: function() {
@@ -54,7 +54,7 @@ export default {
     check() {
       const flag = this.icon == "iconyueliang";
       this.icon = flag ? "icontaiyang" : "iconyueliang";
-      this.$vuetify.theme.dark = !this.$vuetify.theme.dark;
+      this.$vuetify.theme.change(flag ? "dark" : "light");
     }
   }
 };
@@ -62,7 +62,7 @@ export default {
 
 <style scoped>
 .rightside {
-  z-index: 4;
+  z-index: 1010;
   position: fixed;
   right: -38px;
   bottom: 85px;

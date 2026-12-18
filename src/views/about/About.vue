@@ -9,7 +9,7 @@
       <!-- 博主头像 -->
       <div class="my-wrapper">
         <v-avatar size="110">
-          <img class="author-avatar" :src="avatar" />
+          <img class="author-avatar" :src="$img(avatar, 'avatar')" />
         </v-avatar>
       </div>
       <!-- 介绍 -->
@@ -24,11 +24,14 @@
 
 <script>
 import Clipboard from "clipboard";
+import MarkdownIt from "markdown-it";
+import hljs from "highlight.js";
+import defaultAbout from "../../assets/about.md?raw";
 export default {
   created() {
     this.getAboutContent();
   },
-  destroyed() {
+  unmounted() {
     this.clipboard.destroy();
   },
   data: function() {
@@ -42,7 +45,7 @@ export default {
     getAboutContent() {
       const that = this;
       this.axios.get("/api/blog/blogInfo/about").then(({ data }) => {
-        this.markdownToHtml(data);
+        this.markdownToHtml(data.data || defaultAbout);
         this.$nextTick(() => {
           // 添加代码复制功能
           this.clipboard = new Clipboard(".copy-btn");
@@ -60,9 +63,7 @@ export default {
         });
       });
     },
-    markdownToHtml(data) {
-      const MarkdownIt = require("markdown-it");
-      const hljs = require("highlight.js");
+    markdownToHtml(content) {
       const md = new MarkdownIt({
         html: true,
         linkify: true,
@@ -109,7 +110,7 @@ export default {
         }
       });
       // 将markdown替换为html标签
-      this.aboutContent = md.render(data.data);
+      this.aboutContent = md.render(content);
     },
     previewImg(img) {
       this.$imagePreview({
@@ -129,7 +130,11 @@ export default {
           cover = item.pageCoverUrl;
         }
       });
-      return "background: url(" + cover + ") center center / cover no-repeat";
+      return (
+        "background: url(" +
+        this.$img(cover, "cover") +
+        ") center center / cover no-repeat"
+      );
     }
   }
 };

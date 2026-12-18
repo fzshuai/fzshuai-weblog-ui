@@ -21,7 +21,8 @@
                   class="on-hover"
                   width="100%"
                   height="100%"
-                  :src="item.articleCoverUrl"
+                  cover
+                  :src="$img(item.articleCoverUrl, 'cover')"
                 />
               </router-link>
             </div>
@@ -35,7 +36,7 @@
               <div style="margin-top:0.375rem">
                 <!-- 发表时间 -->
                 <v-icon size="20">mdi-clock-outline</v-icon>
-                {{ item.createTime | date }}
+                {{ $filters.date(item.createTime) }}
                 <!-- 文章分类 -->
                 <router-link
                   :to="'/categories/' + item.categoryId"
@@ -63,8 +64,8 @@
       </v-row>
       <!-- 无限加载 -->
       <infinite-loading @infinite="infiniteHandler">
-        <div slot="no-results" />
-        <div slot="no-more" />
+        <template #no-results><div /></template>
+        <template #no-more><div /></template>
       </infinite-loading>
     </div>
   </div>
@@ -122,7 +123,11 @@ export default {
           cover = item.pageCoverUrl;
         }
       });
-      return "background: url(" + cover + ") center center / cover no-repeat";
+      return (
+        "background: url(" +
+        this.$img(cover, "cover") +
+        ") center center / cover no-repeat"
+      );
     }
   }
 };

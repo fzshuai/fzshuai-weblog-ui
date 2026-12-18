@@ -29,8 +29,8 @@
 </template>
 
 <script>
-import Emoji from "./Emoji";
-import EmojiList from "../assets/js/emoji";
+import Emoji from "./Emoji.vue";
+import EmojiList from "../assets/js/emoji.js";
 export default {
   components: {
     Emoji

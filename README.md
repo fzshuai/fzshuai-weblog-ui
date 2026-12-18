@@ -17,5 +17,5 @@ npm run dev
 
 ```bash
 # 构建生产环境
-npm run build:prod
+npm run build
 ```

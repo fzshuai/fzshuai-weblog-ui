@@ -1,30 +1,40 @@
-import ToastComponent from "./Toast.vue"; // 引入先前写好的vue
+import { reactive } from "vue";
 
-const Toast = {};
+export const toastState = reactive({
+  show: false,
+  message: "",
+  color: "#49b1f5",
+  icon: ""
+});
 
-// 注册Toast
-Toast.install = function(Vue) {
-  // 生成一个Vue的子类
-  const ToastConstructor = Vue.extend(ToastComponent);
-  // 生成一个该子类的实例
-  const instance = new ToastConstructor();
+let timer;
 
-  // 将这个实例挂载在我创建的div上
-  // 并将此div加入全局挂载点内部
-  instance.$mount(document.createElement("div"));
-  document.body.appendChild(instance.$el);
+export function showToast(options, duration = 2000) {
+  const type = options.type || "normal";
+  toastState.message = options.message;
+  toastState.color =
+    type === "error"
+      ? "#F56C6C"
+      : type === "success"
+        ? "#52C41A"
+        : type === "warnning"
+          ? "#F57C00"
+          : "#49b1f5";
+  toastState.icon =
+    type === "error"
+      ? "iconfont iconcuowu"
+      : type === "success"
+        ? "iconfont iconchenggong"
+        : "";
+  toastState.show = true;
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    toastState.show = false;
+  }, duration);
+}
 
-  // 通过Vue的原型注册一个方法
-  // 让所有实例共享这个方法 <br>    // 其中的duration是持续时间
-  Vue.prototype.$toast = (options, duration = 2000) => {
-    instance.message = options.message;
-    instance.type = options.type;
-    instance.show = true;
-
-    setTimeout(() => {
-      instance.show = false;
-    }, duration);
-  };
+export default {
+  install(app) {
+    app.config.globalProperties.$toast = showToast;
+  }
 };
-
-export default Toast;

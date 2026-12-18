@@ -22,7 +22,7 @@
             placeholder="请输入6位验证码"
             @keyup.enter="forget"
           />
-          <v-btn :disabled="flag" text small @click="sendCode">
+    <v-btn :disabled="flag" variant="text" size="small" @click="sendCode">
             {{ codeMsg }}
           </v-btn>
         </div>

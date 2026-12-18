@@ -1,99 +1,72 @@
-import Vue from "vue";
-import VueRouter from "vue-router";
-
-Vue.use(VueRouter);
+import { createRouter, createWebHistory } from "vue-router";
 
 const routes = [
-  {
-    path: "/",
-    component: resolve => require(["../views/home/Home.vue"], resolve)
-  },
+  { path: "/", component: () => import("../views/home/Home.vue") },
   {
     path: "/articles/:articleId",
-    component: resolve => require(["../views/article/Article.vue"], resolve)
+    component: () => import("../views/article/Article.vue")
   },
   {
     path: "/archives",
-    component: resolve => require(["../views/archive/Archive.vue"], resolve),
-    meta: {
-      title: "归档"
-    }
+    component: () => import("../views/archive/Archive.vue"),
+    meta: { title: "归档" }
   },
   {
     path: "/albums",
-    component: resolve => require(["../views/album/Album.vue"], resolve),
-    meta: {
-      title: "相册"
-    }
+    component: () => import("../views/album/Album.vue"),
+    meta: { title: "相册" }
   },
   {
     path: "/talks",
-    component: resolve => require(["../views/talk/Talk.vue"], resolve),
-    meta: {
-      title: "说说"
-    }
+    component: () => import("../views/talk/Talk.vue"),
+    meta: { title: "说说" }
   },
   {
     path: "/talks/:talkId",
-    component: resolve => require(["../views/talk/TalkInfo.vue"], resolve),
-    meta: {
-      title: "说说"
-    }
+    component: () => import("../views/talk/TalkInfo.vue"),
+    meta: { title: "说说" }
   },
   {
     path: "/albums/:albumId",
-    component: resolve => require(["../views/album/Photo.vue"], resolve)
+    component: () => import("../views/album/Photo.vue")
   },
   {
     path: "/tags",
-    component: resolve => require(["../views/tag/Tag.vue"], resolve),
-    meta: {
-      title: "标签"
-    }
+    component: () => import("../views/tag/Tag.vue"),
+    meta: { title: "标签" }
   },
   {
     path: "/categories",
-    component: resolve => require(["../views/category/Category.vue"], resolve),
-    meta: {
-      title: "分类"
-    }
+    component: () => import("../views/category/Category.vue"),
+    meta: { title: "分类" }
   },
   {
     path: "/categories/:categoryId",
-    component: resolve => require(["../views/article/ArticleList.vue"], resolve)
+    component: () => import("../views/article/ArticleList.vue")
   },
   {
     path: "/tags/:tagId",
-    component: resolve => require(["../views/article/ArticleList.vue"], resolve)
+    component: () => import("../views/article/ArticleList.vue")
   },
   {
     path: "/friendLinks",
-    component: resolve =>
-      require(["../views/friendLink/FriendLink.vue"], resolve),
-    meta: {
-      title: "友链列表"
-    }
+    component: () => import("../views/friendLink/FriendLink.vue"),
+    meta: { title: "友链列表" }
   },
   {
     path: "/about",
-    component: resolve => require(["../views/about/About.vue"], resolve),
-    meta: {
-      title: "关于我"
-    }
+    component: () => import("../views/about/About.vue"),
+    meta: { title: "关于我" }
   },
   {
     path: "/message",
-    component: resolve => require(["../views/message/Message.vue"], resolve),
-    meta: {
-      title: "留言板"
-    }
+    component: () => import("../views/message/Message.vue"),
+    meta: { title: "留言板" }
   },
   {
     path: "/user",
-    component: resolve => require(["../views/user/User.vue"], resolve),
-    meta: {
-      title: "个人中心"
-    }
+    component: () => import("../views/user/User.vue"),
+    meta: { title: "个人中心" }
   },
   {
     path: "/social/callback",
@@ -101,9 +74,8 @@ const routes = [
   }
 ];
 
-const router = new VueRouter({
-  mode: "history",
-  base: process.env.BASE_URL,
+const router = createRouter({
+  history: createWebHistory(),
   routes
 });
 

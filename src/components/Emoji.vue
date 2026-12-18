@@ -14,7 +14,7 @@
 </template>
 
 <script>
-import EmojiList from "../assets/js/emoji";
+import EmojiList from "../assets/js/emoji.js";
 export default {
   props: {
     chooseEmoji: {

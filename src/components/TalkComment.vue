@@ -7,11 +7,11 @@
         <v-avatar size="36">
           <img
             v-if="this.$store.state.avatar"
-            :src="this.$store.state.avatar"
+            :src="$img(this.$store.state.avatar, 'avatar')"
           />
           <img
             v-else
-            :src="this.$store.state.blogInfo.websiteConfig.touristAvatar"
+            :src="$img(this.$store.state.blogInfo.websiteConfig.touristAvatar, 'avatar')"
           />
         </v-avatar>
         <div style="width:100%" class="ml-3">
@@ -55,7 +55,7 @@
       >
         <!-- 头像 -->
         <v-avatar size="40" class="comment-avatar">
-          <img :src="item.avatar" />
+          <img :src="$img(item.avatar, 'avatar')" />
         </v-avatar>
         <div class="comment-meta">
           <!-- 用户名 -->
@@ -73,7 +73,7 @@
             <!-- 楼层 -->
             <span style="margin-right:10px">{{ count - index }}楼</span>
             <!-- 发表时间 -->
-            <span style="margin-right:10px">{{ item.createTime | date }}</span>
+            <span style="margin-right:10px">{{ $filters.date(item.createTime) }}</span>
             <!-- 点赞 -->
             <span
               :class="isLike(item.commentId) + ' iconfont icondianzan'"
@@ -95,7 +95,7 @@
           >
             <!-- 头像 -->
             <v-avatar size="36" class="comment-avatar">
-              <img :src="reply.avatar" />
+              <img :src="$img(reply.avatar, 'avatar')" />
             </v-avatar>
             <div class="reply-meta">
               <!-- 用户名 -->
@@ -112,7 +112,7 @@
               <div class="comment-info">
                 <!-- 发表时间 -->
                 <span style="margin-right:10px">
-                  {{ reply.createTime | date }}
+                  {{ $filters.date(reply.createTime) }}
                 </span>
                 <!-- 点赞 -->
                 <span
@@ -186,7 +186,7 @@
       </div>
       <!-- 加载按钮 -->
       <div class="load-wrapper">
-        <v-btn outlined v-if="count > commentList.length" @click="listComments">
+      <v-btn variant="outlined" v-if="count > commentList.length" @click="listComments">
           加载更多...
         </v-btn>
       </div>
@@ -199,10 +199,10 @@
 </template>
 
 <script>
-import Reply from "./Reply";
-import Paging from "./Paging";
-import Emoji from "./Emoji";
-import EmojiList from "../assets/js/emoji";
+import Reply from "./Reply.vue";
+import Paging from "./Paging.vue";
+import Emoji from "./Emoji.vue";
+import EmojiList from "../assets/js/emoji.js";
 export default {
   components: {
     Reply,
@@ -367,9 +367,9 @@ export default {
           if (data.code == 200) {
             // 判断是否点赞
             if (this.$store.state.commentLikeSet.indexOf(comment.commentId) != -1) {
-              this.$set(comment, "likeCount", comment.likeCount - 1);
+              comment.likeCount = comment.likeCount - 1;
             } else {
-              this.$set(comment, "likeCount", comment.likeCount + 1);
+              comment.likeCount = comment.likeCount + 1;
             }
             this.$store.commit("commentLike", comment.commentId);
           }
@@ -401,10 +401,8 @@ export default {
   },
   computed: {
     isLike() {
-      return function(commentId) {
-        var commentLikeSet = this.$store.state.commentLikeSet;
-        return commentLikeSet.indexOf(commentId) != -1 ? "like-active" : "like";
-      };
+      const commentLikeSet = this.$store.state.commentLikeSet;
+      return commentId => (commentLikeSet.indexOf(commentId) != -1 ? "like-active" : "like");
     }
   },
   watch: {

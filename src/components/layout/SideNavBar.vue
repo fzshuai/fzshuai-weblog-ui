@@ -1,16 +1,16 @@
 <template>
   <v-navigation-drawer
-    app
     v-model="drawer"
     width="250"
-    disable-resize-watcher
-    right
-    overlay-opacity="0.8"
+    location="right"
+    temporary
   >
     <!-- 博主介绍 -->
     <div class="blogger-info">
       <v-avatar size="110" style="margin-bottom:0.5rem">
-        <img :src="this.$store.state.blogInfo.websiteConfig.websiteAvatarUrl" />
+        <img
+          :src="$img(this.$store.state.blogInfo.websiteConfig.websiteAvatarUrl, 'avatar')"
+        />
       </v-avatar>
     </div>
     <!-- 博客信息 -->

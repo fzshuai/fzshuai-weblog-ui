@@ -17,7 +17,7 @@ export function showToast(options, duration = 2000) {
       ? "#F56C6C"
       : type === "success"
         ? "#52C41A"
-        : type === "warnning"
+        : type === "warning" || type === "warnning"
           ? "#F57C00"
           : "#49b1f5";
   toastState.icon =

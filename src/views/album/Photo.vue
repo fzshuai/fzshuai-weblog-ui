@@ -51,7 +51,7 @@ export default {
           }
         })
         .then(({ data }) => {
-          this.photoAlbumCover = data.data.photoAlbumCover;
+          this.photoAlbumCover = data.data.photoAlbumCoverUrl;
           this.photoAlbumName = data.data.photoAlbumName;
           if (data.data.photoList.length) {
             this.current++;

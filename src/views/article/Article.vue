@@ -480,7 +480,7 @@ export default {
     articleCover() {
       return (
         "background: url(" +
-        this.article.articleCoverUrl +
+        this.$img(this.article.articleCoverUrl, "cover") +
         ") center center / cover no-repeat"
       );
     },

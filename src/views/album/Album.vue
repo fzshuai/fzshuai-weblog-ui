@@ -9,7 +9,7 @@
       <v-row>
         <v-col :md="6" v-for="item of photoAlbumList" :key="item.albumId">
           <div class="album-item">
-            <v-img class="album-cover" :src="$img(item.albumCover, 'cover')" />
+            <v-img class="album-cover" :src="$img(item.albumCoverUrl, 'cover')" />
             <router-link :to="'/albums/' + item.albumId" class="album-wrapper">
               <div class="album-name">{{ item.albumName }}</div>
               <div class="album-desc">{{ item.albumDesc }}</div>

@@ -343,7 +343,7 @@ export default {
               .isCommentReview;
             if (isReview) {
               this.$toast({
-                type: "warnning",
+                type: "warning",
                 message: "评论成功，正在审核中"
               });
             } else {

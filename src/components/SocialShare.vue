@@ -12,6 +12,7 @@
         <div
           v-if="site === 'wechat' && wechatVisible"
           :class="['wechat-qrcode', 'is-' + placement]"
+          :style="popupStyle"
           @click.stop
         >
           <h4>微信扫一扫分享</h4>
@@ -43,10 +44,21 @@ export default {
     return {
       wechatVisible: false,
       qrcodeUrl: "",
-      placement: "top"
+      placement: "top",
+      // 弹窗中心相对 .social-share 的水平偏移（px），null 时沿用样式的居中
+      popupLeft: null,
+      // 小三角相对弹窗中心的偏移（px），保证小三角始终指向微信图标
+      arrowOffset: 0
     };
   },
   computed: {
+    popupStyle() {
+      const style = { "--arrow-offset": this.arrowOffset + "px" };
+      if (this.popupLeft != null) {
+        style.left = this.popupLeft + "px";
+      }
+      return style;
+    },
     sites() {
       return this.config.sites || [];
     },
@@ -93,13 +105,18 @@ export default {
         this.wechatVisible = false;
         return;
       }
+      const shareEl = this.$refs.shareRef;
+      if (!shareEl) return;
+      // 弹窗尺寸需与样式保持一致
+      const POPUP_WIDTH = 152;
+      const POPUP_HEIGHT = 200;
+      const EDGE_GAP = 8;
+      const shareRect = shareEl.getBoundingClientRect();
+      const wechatEl = shareEl.querySelector(".share-wechat");
+      const iconRect = wechatEl ? wechatEl.getBoundingClientRect() : shareRect;
       // 根据上下可用空间决定弹出方向，优先向上
-      const POPUP_HEIGHT = 300;
-      const rect = this.$refs.shareRef
-        ? this.$refs.shareRef.getBoundingClientRect()
-        : { top: 0, bottom: 0 };
-      const spaceAbove = rect.top;
-      const spaceBelow = window.innerHeight - rect.bottom;
+      const spaceAbove = shareRect.top;
+      const spaceBelow = window.innerHeight - shareRect.bottom;
       this.placement =
         spaceAbove >= POPUP_HEIGHT
           ? "top"
@@ -108,11 +125,21 @@ export default {
             : spaceAbove >= spaceBelow
               ? "top"
               : "bottom";
+      // 水平方向以微信图标为中心，但不能超出最近一个会裁剪溢出内容的祖先（如 v-card 默认 overflow hidden）和视口
+      const clipRect = this.getClipRect(shareEl);
+      const half = POPUP_WIDTH / 2;
+      const iconCenter = iconRect.left + iconRect.width / 2;
+      const minCenter = Math.max(clipRect.left, 0) + half + EDGE_GAP;
+      const maxCenter = Math.min(clipRect.right, window.innerWidth) - half - EDGE_GAP;
+      const center = Math.min(Math.max(iconCenter, minCenter), maxCenter);
+      this.popupLeft = center - shareRect.left;
+      this.arrowOffset = Math.max(-(half - 16), Math.min(half - 16, iconCenter - center));
       this.wechatVisible = true;
       if (this.qrcodeUrl) return;
       try {
+        // 按 2 倍尺寸生成，高分屏下更清晰
         this.qrcodeUrl = await QRCode.toDataURL(window.location.href, {
-          width: 180,
+          width: 260,
           margin: 1,
           errorCorrectionLevel: "M"
         });
@@ -120,6 +147,18 @@ export default {
         this.wechatVisible = false;
         this.$toast({ type: "error", message: "二维码生成失败，请稍后重试" });
       }
+    },
+    /** 最近一个会裁剪溢出内容的祖先元素（如 v-card 默认 overflow hidden）的边界，没有则取视口 */
+    getClipRect(el) {
+      let node = el.parentElement;
+      while (node && node !== document.body) {
+        const style = window.getComputedStyle(node);
+        if (/(hidden|clip|auto|scroll)/.test(style.overflow + style.overflowX + style.overflowY)) {
+          return node.getBoundingClientRect();
+        }
+        node = node.parentElement;
+      }
+      return { left: 0, right: window.innerWidth };
     },
     handleDocumentClick(event) {
       if (!this.$refs.shareRef || !this.$refs.shareRef.contains(event.target)) {
@@ -180,10 +219,10 @@ export default {
   z-index: 9;
   left: 50%;
   transform: translateX(-50%);
-  width: 200px;
-  padding-bottom: 8px;
+  width: 152px;
+  padding-bottom: 6px;
   color: #666;
-  font-size: 12px;
+  font-size: 11px;
   text-align: center;
   background-color: #fff;
   border: 1px solid #eee;
@@ -199,51 +238,52 @@ export default {
 .wechat-qrcode::after {
   content: "";
   position: absolute;
-  left: 50%;
-  margin-left: -7px;
+  left: calc(50% + var(--arrow-offset, 0px));
+  margin-left: -6px;
   width: 0;
   height: 0;
-  border-width: 7px;
+  border-width: 6px;
   border-style: solid;
 }
 .wechat-qrcode.is-top::after {
-  bottom: -14px;
+  bottom: -12px;
   border-color: #fff transparent transparent transparent;
 }
 .wechat-qrcode.is-bottom::after {
-  top: -14px;
+  top: -12px;
   border-color: transparent transparent #fff transparent;
 }
 .wechat-qrcode h4 {
-  height: 26px;
+  height: 22px;
   margin: 0;
   padding: 0;
   color: #777;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: normal;
-  line-height: 26px;
+  line-height: 22px;
   background-color: #f3f3f3;
   border-radius: 4px 4px 0 0;
 }
 .wechat-qrcode .qrcode {
-  width: 180px;
-  height: 180px;
-  margin: 10px auto 0;
+  width: 130px;
+  height: 130px;
+  margin: 8px auto 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .wechat-qrcode .qrcode img {
-  width: 180px;
-  height: 180px;
+  width: 130px;
+  height: 130px;
 }
 .wechat-qrcode .qrcode-loading {
   color: #999;
 }
 .wechat-qrcode .help p {
-  margin: 0;
+  /* 覆盖 Vuetify 全局 p { margin-bottom: 16px !important }，否则两行文案会被撑开 */
+  margin: 0 !important;
   font-weight: normal;
-  line-height: 16px;
+  line-height: 14px;
 }
 .fade-enter-active,
 .fade-leave-active {
